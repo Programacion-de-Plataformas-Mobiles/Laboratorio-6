@@ -51,7 +51,6 @@ fun PexelsScreen(
     var photos by remember { mutableStateOf<List<PexelsPhoto>>(emptyList()) }
     var currentCall by remember { mutableStateOf<Call<PexelsResponse>?>(null) }
 
-    // Cancel any in-flight request if the composable leaves composition
     DisposableEffect(Unit) {
         onDispose { currentCall?.cancel() }
     }

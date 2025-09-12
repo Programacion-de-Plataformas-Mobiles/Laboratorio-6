@@ -1,42 +1,31 @@
 package com.example.ejercicioclase.models
 
-import com.example.ejercicioclase.BuildConfig
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
-import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 
-private const val BASE_URL = "https://api.pexels.com/"
-
 object PexelsService {
+    private const val BASE_URL = "https://api.pexels.com/v1/"
 
-    private val auth = Interceptor { chain ->
-        val req = chain.request().newBuilder()
-            .addHeader("Authorization", " ${BuildConfig.PEXELS_API_KEY}")
-            .build()
-        chain.proceed(req)
+    private val loggingInterceptor = HttpLoggingInterceptor().apply {
+        level = HttpLoggingInterceptor.Level.BODY
     }
-
-    private val logger = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BASIC
-    }
+    private val moshi = Moshi.Builder()
+        .add(KotlinJsonAdapterFactory())
+        .build()
 
     private val client = OkHttpClient.Builder()
-        .addInterceptor(auth)
-        .addInterceptor(logger)
+        .addInterceptor(loggingInterceptor)
         .build()
 
-    private val moshi: Moshi = Moshi.Builder()
-        .addLast(KotlinJsonAdapterFactory())
-        .build()
-
-    val api: PexelsApi = Retrofit.Builder()
+    private val retrofit = Retrofit.Builder()
         .baseUrl(BASE_URL)
-        .addConverterFactory(MoshiConverterFactory.create(moshi)) // <-- use configured Moshi
         .client(client)
+        .addConverterFactory(MoshiConverterFactory.create(moshi))
         .build()
-        .create(PexelsApi::class.java)
+
+    val api: PexelsApi = retrofit.create(PexelsApi::class.java)
 }

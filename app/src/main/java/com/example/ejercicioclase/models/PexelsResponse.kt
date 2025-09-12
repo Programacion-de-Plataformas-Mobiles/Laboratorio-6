@@ -6,11 +6,12 @@ data class PexelsResponse(
     val page: Int,
     @Json(name = "per_page") val perPage: Int,
     val photos: List<PexelsPhoto>,
-    @Json(name = "next_page") val nextPage: String?
+    @Json(name = "next_page") val nextPage: String?,
+    @Json(name = "total_results") val total_results: Int
 )
 
 data class PexelsPhoto(
-    val id: Long,
+    val id: Int,
     val width: Int,
     val height: Int,
     val url: String,
